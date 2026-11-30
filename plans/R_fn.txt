@@ -1,0 +1,13 @@
+await (async(EXP)=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)); const w=async(fn,ms=15000)=>{const t0=Date.now();while(Date.now()-t0<ms){const v=fn();if(v)return v;await sl(300);}return null;};
+const vis=()=>((document.querySelector('ytcp-video-metadata-visibility')||{}).innerText||'').replace(/\s+/g,' ');
+const b=await w(()=>document.querySelector('ytcp-video-metadata-visibility #select-button')); if(!b) return 'nobtn';
+if(/예약됨/.test(vis())) return 'already scheduled';
+b.click(); await sl(1200);
+const h=[...document.querySelectorAll('*')].filter(e=>e.offsetParent&&e.innerText&&e.innerText.trim()==='예약').pop(); if(!h) return 'no 예약'; h.click(); await sl(1000);
+const dt=((document.querySelector('#datepicker-trigger')||{}).innerText||'').trim(); if(dt!==EXP) return 'date mismatch '+dt;
+const t=[...document.querySelectorAll('ytcp-datetime-picker input')].filter(e=>e.offsetParent).find(e=>/오[전후]/.test(e.value)); if(!t) return 'notime';
+for(let k=0;k<3&&t.value!=='오후 12:30';k++){t.click();await sl(1200);const it=[...document.querySelectorAll('tp-yt-paper-item')].find(e=>e.offsetParent&&e.innerText.trim()==='오후 12:30');if(it){it.scrollIntoView();it.click();}await sl(700);}
+if(t.value!=='오후 12:30') return 'time fail '+t.value;
+const done=[...document.querySelectorAll('ytcp-button, button')].find(e=>e.offsetParent&&/^완료$/.test(e.innerText.trim())); done&&done.click(); await sl(1200);
+const s=await w(()=>{const s=document.querySelector('ytcp-button#save');return s&&!s.hasAttribute('disabled')?s:null;},8000); if(!s) return 'nosave'; s.click(); await sl(4000);
+return 'ok '+dt+' '+vis();})(EXPDATE)
